@@ -1,11 +1,7 @@
 terraform {
   required_version = ">= 1.13.0"
   required_providers {
-    port-labs = {
-      source  = "port-labs/port-labs"
-      version = "2.43.0"
-    }
-    port-labs = {
+    port = {
       source  = "port-labs/port-labs"
       version = "2.43.0"
     }
@@ -16,7 +12,7 @@ terraform {
   }
 }
 
-provider "port-labs" {
+provider "port" {
   # Configuration options
   base_url = var.port_base_url
 }
