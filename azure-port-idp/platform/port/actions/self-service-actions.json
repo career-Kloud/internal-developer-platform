@@ -1,0 +1,130 @@
+{
+  "scaffold_service": {
+    "title": "Create a new service",
+    "description": "Create a GitHub repository from the approved FastAPI golden path and register it in the Port catalog.",
+    "inputs": [
+      {
+        "name": "service_name",
+        "type": "string",
+        "required": true,
+        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "owner_team",
+        "type": "entity",
+        "blueprint": "team",
+        "required": true
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "enum": [
+          "Python"
+        ],
+        "default": "Python"
+      },
+      {
+        "name": "visibility",
+        "type": "string",
+        "enum": [
+          "private",
+          "internal"
+        ],
+        "default": "private"
+      }
+    ],
+    "backend": {
+      "type": "github_workflow",
+      "workflow": "port-scaffold-service.yml",
+      "repository": "REPLACE_ORG/idp-platform-automation"
+    },
+    "guardrails": [
+      "Repository name validation",
+      "Allowed organisation only",
+      "Private/internal repositories only",
+      "PR-based changes",
+      "No direct production deployment"
+    ]
+  },
+  "request_environment": {
+    "title": "Request a development environment",
+    "description": "Dispatch a Terraform plan for a pre-approved GCP environment template.",
+    "inputs": [
+      {
+        "name": "environment_name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "service",
+        "type": "entity",
+        "blueprint": "service",
+        "required": true
+      },
+      {
+        "name": "ttl_hours",
+        "type": "number",
+        "enum": [
+          8,
+          24,
+          72
+        ],
+        "default": 24
+      }
+    ],
+    "backend": {
+      "type": "github_workflow",
+      "workflow": "port-environment-plan.yml",
+      "repository": "REPLACE_ORG/idp-platform-automation"
+    },
+    "guardrails": [
+      "Only dev environment",
+      "TTL maximum 72 hours",
+      "Terraform plan before apply",
+      "Cost centre required"
+    ]
+  },
+  "deploy_service": {
+    "title": "Deploy service",
+    "description": "Promote a verified image digest to a selected GKE environment.",
+    "inputs": [
+      {
+        "name": "service",
+        "type": "entity",
+        "blueprint": "service",
+        "required": true
+      },
+      {
+        "name": "environment",
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ],
+        "required": true
+      },
+      {
+        "name": "image_digest",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "backend": {
+      "type": "github_workflow",
+      "workflow": "port-deploy-service.yml",
+      "repository": "REPLACE_ORG/idp-platform-automation"
+    },
+    "guardrails": [
+      "Digest must exist in Artifact Registry",
+      "OPA policy gate",
+      "Production requires GitHub environment approval",
+      "Record deployment entity after successful rollout"
+    ]
+  }
+}

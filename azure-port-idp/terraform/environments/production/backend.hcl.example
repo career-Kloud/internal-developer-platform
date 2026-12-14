@@ -1,0 +1,5 @@
+resource_group_name  = "rg-tfstate-production"
+storage_account_name = "REPLACE_WITH_UNIQUE_STORAGE_ACCOUNT"
+container_name       = "tfstate"
+key                  = "port-idp/production.terraform.tfstate"
+use_azuread_auth     = true

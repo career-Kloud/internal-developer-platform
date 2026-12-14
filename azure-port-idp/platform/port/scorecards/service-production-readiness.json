@@ -1,0 +1,36 @@
+{
+  "identifier": "service-production-readiness",
+  "title": "Service Production Readiness",
+  "blueprint": "service",
+  "levels": [
+    "Bronze",
+    "Silver",
+    "Gold"
+  ],
+  "checks": [
+    {
+      "identifier": "has-owner",
+      "title": "Owning team assigned",
+      "level": "Bronze",
+      "property": "$team"
+    },
+    {
+      "identifier": "has-repository",
+      "title": "Repository linked",
+      "level": "Silver",
+      "property": "repository-url"
+    },
+    {
+      "identifier": "has-docs",
+      "title": "Documentation linked",
+      "level": "Silver",
+      "property": "documentation-url"
+    },
+    {
+      "identifier": "production-lifecycle",
+      "title": "Lifecycle declared",
+      "level": "Gold",
+      "property": "lifecycle"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+resource_group_name = "rg-idp-dev-uksouth"
+location = "uksouth"
+acr_name = "replaceuniqueacrdev001"
+postgres_server_name = "replace-pg-idp-dev-001"
+postgres_admin_username = "platformadmin"
+# Supply this securely using TF_VAR_postgres_admin_password or an approved secret workflow.
+postgres_admin_password = "REPLACE_WITH_SECRET"
+servicebus_namespace_name = "sb-idp-dev-replaceunique"
+create_public_dns_zone = false
+dns_zone_name = "example.com"
+private_dns_zone_name = "internal.platform.local"

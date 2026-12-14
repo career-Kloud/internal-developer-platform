@@ -1,0 +1,56 @@
+name: idp-service-ci
+
+on:
+  pull_request:
+    paths: ["workloads/reference-service/**"]
+  push:
+    branches: [main]
+    paths: ["workloads/reference-service/**"]
+
+permissions:
+  contents: read
+  id-token: write
+  security-events: write
+
+env:
+  AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+  AKS_CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+  ACR_NAME: ${{ vars.ACR_NAME }}
+  IMAGE_NAME: reference-api
+
+jobs:
+  test-scan-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        working-directory: workloads/reference-service
+        run: |
+          pip install -r requirements.txt
+          pytest -q
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      - name: Azure login using OIDC
+        if: github.event_name == 'push'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build and push to ACR
+        if: github.event_name == 'push'
+        env:
+          ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+        run: |
+          az acr login --name "$ACR_NAME"
+          IMAGE="$ACR_LOGIN_SERVER/$IMAGE_NAME:$GITHUB_SHA"
+          docker build -t "$IMAGE" workloads/reference-service
+          docker push "$IMAGE"

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: reference-api
+description: Backstage golden-path FastAPI reference workload
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

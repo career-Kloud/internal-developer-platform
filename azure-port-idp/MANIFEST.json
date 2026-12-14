@@ -1,0 +1,8 @@
+{
+  "name": "azure-port-idp",
+  "file_count": 66,
+  "basis": "User supplied enterprise IDP architecture, Port portal, Azure cloud implementation",
+  "cloud": "Microsoft Azure",
+  "portal": "Port",
+  "status": "Reference implementation; SaaS integrations and tenant credentials require configuration"
+}

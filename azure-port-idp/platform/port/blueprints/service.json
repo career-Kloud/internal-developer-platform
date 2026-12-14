@@ -1,0 +1,74 @@
+{
+  "identifier": "service",
+  "title": "Service",
+  "icon": "Microservice",
+  "schema": {
+    "properties": {
+      "language": {
+        "type": "string",
+        "title": "Language",
+        "enum": [
+          "Python",
+          "Go",
+          "TypeScript",
+          "Java"
+        ]
+      },
+      "lifecycle": {
+        "type": "string",
+        "title": "Lifecycle",
+        "enum": [
+          "experimental",
+          "production",
+          "deprecated"
+        ]
+      },
+      "repository-url": {
+        "type": "string",
+        "format": "url",
+        "title": "Repository URL"
+      },
+      "documentation-url": {
+        "type": "string",
+        "format": "url",
+        "title": "Documentation URL"
+      },
+      "deployment-environment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ]
+      },
+      "criticality": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      },
+      "replica-count": {
+        "type": "number",
+        "default": 1
+      },
+      "internet-facing": {
+        "type": "boolean",
+        "default": false
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "language",
+      "repository-url"
+    ]
+  },
+  " \u0437\u0435\u0440\u043a": null
+}

@@ -1,0 +1,52 @@
+name: port-scaffold-service
+
+on:
+  workflow_dispatch:
+    inputs:
+      service_name:
+        description: "Lowercase service repository name"
+        required: true
+        type: string
+      description:
+        description: "Service description"
+        required: true
+        type: string
+      owner_team:
+        description: "Port team entity identifier"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate service identifier
+        run: |
+          [[ "${{ inputs.service_name }}" =~ ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$ ]]
+      - name: Create repository from template
+        env:
+          GH_TOKEN: ${{ secrets.IDP_GITHUB_APP_TOKEN }}
+          ORG: ${{ vars.GITHUB_ORG }}
+          SERVICE_NAME: ${{ inputs.service_name }}
+          SERVICE_DESCRIPTION: ${{ inputs.description }}
+        run: |
+          gh repo create "$ORG/$SERVICE_NAME" --private \
+            --description "$SERVICE_DESCRIPTION" \
+            --template "$ORG/python-fastapi-golden-path"
+      - name: Register service in Port
+        env:
+          PORT_CLIENT_ID: ${{ secrets.PORT_CLIENT_ID }}
+          PORT_CLIENT_SECRET: ${{ secrets.PORT_CLIENT_SECRET }}
+          PORT_API_BASE_URL: ${{ vars.PORT_API_BASE_URL }}
+          SERVICE_NAME: ${{ inputs.service_name }}
+          SERVICE_DESCRIPTION: ${{ inputs.description }}
+          OWNER_TEAM: ${{ inputs.owner_team }}
+          ORG: ${{ vars.GITHUB_ORG }}
+        run: python scripts/port_upsert_service.py
